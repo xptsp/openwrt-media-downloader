@@ -1472,7 +1472,7 @@ body.dark-mode .toast-error {
 }
 
 .login-card {
-    background: #ffffff;
+    background: var(--bg-container);
     padding: 35px 30px;
     border-radius: 8px;
     width: 100%;
@@ -1518,7 +1518,7 @@ body.dark-mode .toast-error {
     display: block;
     font-weight: 600;
     margin-bottom: 6px;
-    color: #495057;
+    color: var(--text-main);
     font-size: 0.9rem;
 }
 
@@ -1530,6 +1530,8 @@ body.dark-mode .toast-error {
     font-size: 1rem;
     outline: none;
     font-family: inherit;
+    background-color: var(--bg-container);
+    color: var(--text-main);
     transition: border-color 0.15s ease;
 }
 
@@ -1553,6 +1555,20 @@ body.dark-mode .toast-error {
 
 .login-card button:hover {
     background: var(--primary-success-hover);
+}
+
+@media (prefers-color-scheme: dark) {
+    .login-body {
+        --light-border: #333333;
+        --text-main: #f8f9fa;
+        --text-muted: #a2b4c7;
+        --bg-container: #181818;
+        --bg-body-fallback: #121212;
+        --table-header-bg: #222222;
+        --table-hover-row: #1c1c1c;
+        color-scheme: dark;
+        background-image: linear-gradient(rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.75)), url('./wallpaper.webp');
+    }
 }
 
 .logout-btn:hover {
