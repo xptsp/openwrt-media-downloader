@@ -618,6 +618,8 @@ def read_uci_config():
 			"ntfy_enabled": "1",
 			"vapid_subject": "mailto:admin@example.com",
 			"theme_mode": "auto",
+			"episode_update_interval_hours": "2",
+			"last_episode_update": "0",
 			"default_series_view": "gallery"
 		},
 		"series": {},
@@ -707,6 +709,8 @@ def write_uci_config(config_data):
 		f.write(f"    option ntfy_enabled '{config_data['global'].get('ntfy_enabled', '1')}'\n")
 		f.write(f"    option vapid_subject '{config_data['global'].get('vapid_subject', 'mailto:admin@example.com')}'\n")
 		f.write(f"    option theme_mode '{config_data['global'].get('theme_mode', 'auto')}'\n")
+		f.write(f"    option episode_update_interval_hours '{config_data['global'].get('episode_update_interval_hours', '2')}'\n")
+		f.write(f"    option last_episode_update '{config_data['global'].get('last_episode_update', '0')}'\n")
 		f.write(f"    option default_series_view '{config_data['global'].get('default_series_view', 'gallery')}'\n\n")
 
 		for s_id, s_data in config_data["series"].items():
@@ -2693,6 +2697,22 @@ class RouterHTTPHandler(BaseHTTPRequestHandler):
 					view_val = str(data["default_series_view"]).strip().lower()
 					if view_val in ("gallery", "list"):
 						config["global"]["default_series_view"] = view_val
+				if "episode_update_interval_hours" in data:
+					try:
+						interval_hours = int(data["episode_update_interval_hours"])
+					except (TypeError, ValueError):
+						self.send_response(400)
+						self.send_header('Content-Type', 'application/json')
+						self.end_headers()
+						self.wfile.write(json.dumps({"status": "error", "message": "Episode update interval must be a whole number from 1 to 168 hours."}).encode('utf-8'))
+						return
+					if not 1 <= interval_hours <= 168:
+						self.send_response(400)
+						self.send_header('Content-Type', 'application/json')
+						self.end_headers()
+						self.wfile.write(json.dumps({"status": "error", "message": "Episode update interval must be a whole number from 1 to 168 hours."}).encode('utf-8'))
+						return
+					config["global"]["episode_update_interval_hours"] = str(interval_hours)
 
 				write_uci_config(config)
 				self.send_response(200)
@@ -3027,6 +3047,17 @@ class RouterHTTPHandler(BaseHTTPRequestHandler):
 ##############################################################################################
 if __name__ == '__main__':
 	if len(sys.argv) > 1 and sys.argv[1] == '--cron':
+		cron_config = read_uci_config()
+		try:
+			interval_hours = max(1, min(168, int(cron_config["global"].get("episode_update_interval_hours", "2"))))
+			last_update = float(cron_config["global"].get("last_episode_update", "0"))
+		except (TypeError, ValueError):
+			interval_hours, last_update = 2, 0
+		if time.time() - last_update < interval_hours * 3600:
+			log_message(f"[Cron] Episode update is not due yet (every {interval_hours} hour(s)).")
+			sys.exit(0)
+		cron_config["global"]["last_episode_update"] = str(int(time.time()))
+		write_uci_config(cron_config)
 		if not request_running_server_sync():
 			run_downloader_cycle()
 		sys.exit(0)

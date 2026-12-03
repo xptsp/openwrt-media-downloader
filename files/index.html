@@ -233,6 +233,11 @@
 						</select>
 					</div>
 					<div class="form-group">
+						<label for="settingEpisodeUpdateInterval">⏱ Episode Update Interval (hours)</label>
+						<input type="number" id="settingEpisodeUpdateInterval" min="1" max="168" step="1" required>
+						<small class="series-view-setting-hint">Choose how often the app checks monitored feeds for new episodes (1–168 hours).</small>
+					</div>
+					<div class="form-group">
 						<label for="settingDefaultSeriesView">🖼 Default Series View</label>
 						<select id="settingDefaultSeriesView">
 							<option value="gallery">Posters</option>
@@ -1042,6 +1047,10 @@
 				}
 
 				const serverDefaultTheme = (currentDashboardData.global && currentDashboardData.global.theme_mode) || 'auto';
+				const updateIntervalInput = document.getElementById('settingEpisodeUpdateInterval');
+				if (updateIntervalInput) {
+					updateIntervalInput.value = (currentDashboardData.global && currentDashboardData.global.episode_update_interval_hours) || '2';
+				}
 
 				// Populate Settings tab dropdown
 				const themeSelect = document.getElementById('settingDefaultTheme');
@@ -1522,7 +1531,8 @@
 					ntfy_topic: document.getElementById('settingNtfyTopic').value.trim(),
 					vapid_subject: document.getElementById('settingVapidSubject').value.trim(),
 					theme_mode: document.getElementById('settingDefaultTheme').value,
-					default_series_view: document.getElementById('settingDefaultSeriesView').value
+					default_series_view: document.getElementById('settingDefaultSeriesView').value,
+					episode_update_interval_hours: document.getElementById('settingEpisodeUpdateInterval').value
 				})
 			});
 			if (!response.ok) {

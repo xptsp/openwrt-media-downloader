@@ -104,10 +104,10 @@ To guarantee the application daemon launches automatically on system boots, run:
 /etc/init.d/media-downloader start
 ```
 
-The package adds a two-hourly job to root's OpenWrt crontab without replacing other entries. To configure it manually, add this line to `/etc/crontabs/root` (OpenWrt crontab files do not include a username field), then restart cron:
+The package adds an hourly check to root's OpenWrt crontab without replacing other entries. The app starts an episode sync when the interval configured under **Settings → Other → Episode Update Interval** has elapsed (default: 2 hours; allowed: 1–168 hours). To configure the hourly check manually, add this line to `/etc/crontabs/root` (OpenWrt crontab files do not include a username field), then restart cron:
 
 ```text
-0 */2 * * * /usr/bin/python3 /usr/libexec/media-downloader/media-downloader.py --cron
+0 * * * * /usr/bin/python3 /usr/libexec/media-downloader/media-downloader.py --cron
 ```
 
 ```sh
